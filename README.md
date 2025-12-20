@@ -29,6 +29,7 @@ C:.
 │   └───web
 │
 └───tests
+```
 
 ## Comment lancer le projet 
 ```bash
