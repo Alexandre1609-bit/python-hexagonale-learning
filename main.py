@@ -1,29 +1,36 @@
-from domain.models.Room import Room, Reservation, TimeSlot, RoomSize, ReservationStatus
-from datetime import datetime, timedelta
+from datetime import datetime
+
+from domain.models.Room import Room
+from infrastructure.repositories.in_memory_room_repository import InMemoryRoomRepository
+from application.use_cases.book_room_use_case import BookRoomUseCase
+
+def main():
+    print("### Démarrage de l'application ###")
+
+    repo = InMemoryRoomRepository()
+
+    room_1 = Room(capacity=10)
+    repo.save(room_1) 
+    print(f"[Infra] Salle {room_1.id} sauvegardée en base.")
+
+    book_use_case = BookRoomUseCase(room_repository=repo)
 
 
+    print("\n--- Demande de réservation ---")
+    
+    debut = datetime(2025, 12, 25, 10, 0)
+    fin = datetime(2025, 12, 25, 12, 0)
 
-def test_code():
-    print("### Début du test ###")
-
-    my_room = Room(capacity=15)
-    print(f"Salle crée : ID={my_room.id}, Taille={my_room.size.name}, Capacité={my_room.capacity}")
-   
-    debut = datetime(2025, 12, 25, 14, 00) 
-    fin = datetime(2025, 12, 25, 16, 00)
-
-    creneau = TimeSlot(start_at=debut, end_at=fin)
-    print(f"Créneau crée : de {creneau.start_at} à {creneau.end_at}")
-
-    my_reservation = Reservation(room_id=my_room.id, time=creneau)
-    print(f"Réservation crée ! Statut actuel : {my_reservation.status.name}")
-
-    print("### Tentative d'annulation ###")
     try:
-        my_reservation.cancel_reservation()
-        print(f"Succées ! Nouveau statut : {my_reservation.status.name}")
-    except ValueError as e:
-        print(f"Erreur lors de l'annulation : {e}")
+        # On lance le Use Case 
+        # On ne manipule plus 'Reservation' ici, on laisse le Use Case faire.
+        reservation = book_use_case.execute(room_id=room_1.id, start=debut, end=fin)
+        
+        print(f"Succès ! Réservation confirmée.")
+        print(f"Détails : {reservation}")
+        
+    except Exception as e:
+        print(f"Erreur : {e}")
 
 if __name__ == "__main__":
-    test_code()
+    main()
